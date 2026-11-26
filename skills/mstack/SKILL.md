@@ -18,6 +18,10 @@ conversation, so another session can pick it up.
 - Don't merge, push to the default branch, or write on a public issue without the user's OK in this
   conversation.
 - Never claim a check that did not run. "Not built here" is a fine answer; a guess is not.
+- Lessons become checks, not prose. When review, CI or the user catches a mistake of a kind that can
+  happen again (a banned API, an import across a boundary, a forgotten case), the fix comes with a
+  deterministic check in the same change: a lint rule, a type, a test, an import restriction, whose
+  error message says the right fix. A line in AGENTS.md or CLAUDE.md only when no check can catch it.
 
 ## The spec: `spec/` in the repo
 
@@ -49,6 +53,9 @@ A feature file:
 ```
 
 - Granularity: one feature = one file, readable in a few minutes. Past that, split the feature.
+- State chart: when a feature has states the user can see (an order, a job, a session, a form
+  wizard), its Behaviour carries a state chart; write and review it with the `statechart`
+  skill.
 - Acceptance IDs tie things together: tests are named after them where the language allows, and
   commit messages cite them (`Covers FEAT-4.`).
 - `ideas.md` stops ideas from scattering: every issue or brainstorm point lands there first as one
@@ -56,7 +63,7 @@ A feature file:
   a feature file or to that file's Not doing with the reason. For a brainstorm, write the points
   down as lines, then sort; don't build straight from the chat.
 - The "Development" section of `spec/README.md` records how this repo runs the line: the test
-  command, how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
+  command, the checks that guard it (linters, type check, import boundaries), how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
   the repo's instructions and files the first time; ask the user only what they don't say.
 - The spec changes only through reviewed changes, like the code.
 
@@ -127,5 +134,7 @@ user. Fixing the same error a fourth time is the loop to avoid.
 
 ## 6. Hand off
 
-Report in a few lines: where the change is, which Acceptance IDs it covers, which model reviewed it, what CI ran and what it
-did not. Merging and closing issues are the user's call (or done with their OK).
+Report in a few lines: where the change is, which model reviewed it, what CI ran and what it did not,
+and the evidence for each Acceptance ID it covers: the test that checks it, plus a screenshot, recording
+or state chart where the behaviour is visible. The user judges the change by that evidence, not by
+reading the diff; an ID without evidence is listed as unverified. Merging and closing issues are the user's call (or done with their OK).

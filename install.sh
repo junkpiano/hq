@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Symlink this repo as the `mstack` skill into each coding agent's user-level
-# skills directory, so `git pull` here updates every agent. Agents whose config
+# Symlink every skill under skills/ into each coding agent's user-level skills
+# directory, so `git pull` here updates every agent. Agents whose config
 # dir is missing are skipped. Re-running is safe.
 set -eu
 
-src="$(cd "$(dirname "$0")" && pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 # agent config dir -> its skills dir
 TARGETS="
@@ -16,15 +16,20 @@ $HOME/.copilot:$HOME/.copilot/skills
 $HOME/.config/opencode:$HOME/.config/opencode/skills
 "
 
-for t in $TARGETS; do
-  agent="${t%%:*}" dir="${t#*:}"
-  [ -d "$agent" ] || continue
-  dest="$dir/mstack"
-  if [ -e "$dest" ] && [ ! -L "$dest" ]; then
-    echo "skip   $dest (real directory; remove it to install)"
-    continue
-  fi
-  mkdir -p "$dir"
-  ln -sfn "$src" "$dest"
-  echo "linked $dest"
+for src in "$HERE"/skills/*/; do
+  src="${src%/}"
+  [ -f "$src/SKILL.md" ] || continue
+  name="$(basename "$src")"
+  for t in $TARGETS; do
+    agent="${t%%:*}" dir="${t#*:}"
+    [ -d "$agent" ] || continue
+    dest="$dir/$name"
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+      echo "skip   $dest (real directory; remove it to install)"
+      continue
+    fi
+    mkdir -p "$dir"
+    ln -sfn "$src" "$dest"
+    echo "linked $dest"
+  done
 done

@@ -1,0 +1,7 @@
+{
+  "name": "mstack",
+  "description": "Spec-driven development line: living spec in spec/, build each change against it, review, gate on CI, revise.",
+  "author": { "name": "Yusuke Ohashi" },
+  "license": "MIT",
+  "skills": "./skills/"
+}
