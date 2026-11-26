@@ -66,12 +66,14 @@ A feature file:
   line (`- 2026-11-19 #1: kubectl from zerobrew not found`). Sorting ("整理して") moves each line into
   a feature file or to that file's Not doing with the reason. For a brainstorm, write the points
   down as lines, then sort; don't build straight from the chat.
-- The "Development" section of `spec/README.md` records how this repo runs the line: the test
-  command, how to run the app locally with its test data and accounts (for the `qa` skill), the checks
-  that guard it (linters, type check, import boundaries), how it deploys (automatic on merge or by
-  hand), how long to let it settle, and how to see and roll back what runs (for the `deploy` skill),
-  how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
+- The "Development" section of `spec/README.md` records how this repo runs the line. Fill it from
   the repo's instructions and files the first time; ask the user only what they don't say.
+  - the test command, and the checks that guard the code (linters, type check, import boundaries)
+  - how to run the app locally, with its test data and accounts (for the `qa` skill)
+  - how changes are delivered (pull request, patch, branch), and where CI runs
+  - how it deploys (automatic on merge or by hand), how long to let it settle, and how to see and
+    roll back what runs (for the `deploy` skill)
+  - the maintenance tools: audit, outdated, dead code (for the `upkeep` skill)
 - The spec changes only through reviewed changes, like the code.
 
 ## 0. Pick and size it
