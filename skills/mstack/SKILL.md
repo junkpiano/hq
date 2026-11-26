@@ -130,11 +130,17 @@ scripts/ci-wait.sh <checkout | github:owner/repo | gitea:owner/repo> <commit>
 
 On failure, read the log, fix, review the fix, push the next version, gate again. After **3 failing versions** stop:
 mark the change blocked in its thread and write what fails, what was tried, and the question for the
-user. Fixing the same error a fourth time is the loop to avoid.
+user. Fixing the same error a fourth time is the loop to avoid. A blocked change gets a `retro`.
 
 ## 6. Hand off
 
 Report in a few lines: where the change is, which model reviewed it, what CI ran and what it did not,
 and the evidence for each Acceptance ID it covers: the test that checks it, plus a screenshot, recording
 or state chart where the behaviour is visible. The user judges the change by that evidence, not by
-reading the diff; an ID without evidence is listed as unverified. Merging and closing issues are the user's call (or done with their OK).
+reading the diff; an ID without evidence is listed as unverified. Merging and closing issues are the user's
+call (or done with their OK).
+
+## Learn
+
+The line learns through the `retro` skill. Run it when a change is blocked, a bug gets past merge or
+deploy, the user corrects the work, or a review finding repeats.
