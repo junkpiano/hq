@@ -5,7 +5,8 @@ description: "Spec-driven development line for any repository: keep the app's li
 
 # mstack
 
-A request goes down one line: **idea → spec → change → review → CI gate → revise → hand-off → deploy**. The agent runs
+A request goes down one line: **idea → spec → change → review → CI gate → qa → hand-off → deploy**; a failure at the gate
+or in qa goes back through revise. The agent runs
 the line; the user decides the spec of big changes and merges. Everything the line knows lives in the
 repository and its forge (`spec/`, the change, its thread, CI results), never only in this
 conversation, so another session can pick it up.
@@ -63,9 +64,10 @@ A feature file:
   a feature file or to that file's Not doing with the reason. For a brainstorm, write the points
   down as lines, then sort; don't build straight from the chat.
 - The "Development" section of `spec/README.md` records how this repo runs the line: the test
-  command, the checks that guard it (linters, type check, import boundaries), how it deploys
-  (automatic on merge or by hand), how long to let it settle, and how to see and roll back what runs
-  (for the `deploy` skill), how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
+  command, how to run the app locally with its test data and accounts (for the `qa` skill), the checks
+  that guard it (linters, type check, import boundaries), how it deploys (automatic on merge or by
+  hand), how long to let it settle, and how to see and roll back what runs (for the `deploy` skill),
+  how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
   the repo's instructions and files the first time; ask the user only what they don't say.
 - The spec changes only through reviewed changes, like the code.
 
@@ -96,9 +98,11 @@ w=$(mktemp -d) && git -C <checkout> worktree add -q -b <branch> "$w" origin/<def
 ```
 
 Write the change in `$w`: one logical change per commit, a test for each new Acceptance ID where the
-repo has tests, and the test command from `spec/README.md` run locally if this machine can. Deliver
+repo has tests, and the test command from `spec/README.md` run locally if this machine can. A change
+with behaviour a user can see also goes through the `qa` skill once the gate passes: it tries the
+change in the running app and keeps the evidence for the hand-off. Deliver
 it the repo's way (pull request by default), with a description that lists the Acceptance IDs and
-what was checked where. Remove the worktree when the change is delivered.
+what was checked where. Remove the worktree when the change is merged or dropped.
 
 ## 3. Review
 
