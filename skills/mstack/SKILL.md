@@ -31,12 +31,14 @@ gets folded into it. Write it in the repo's language (the README's).
 
 A repo that already keeps its requirements elsewhere, with numbered IDs (for example
 `docs/features/<feature>/spec.md` with a `plan.md`), uses that instead: the spec change goes there, and no
-`spec/` is created.
+`spec/` is created. The Development section, the Next list, `ideas.md` and `decisions/` then live
+beside it.
 
 ```
 spec/
   README.md     the product: what it is, for whom, principles, non-goals, the features with their
-                state (planned / built), and a short "Development" section (below)
+                state (planned / built), the Next list (the `roadmap` skill), and a short
+                "Development" section (below)
   <feature>.md  one file per feature a user can see
   ideas.md      the inbox: one line per idea, issue or brainstorm point, with date and source
   decisions/    NNNN-<slug>.md, one per design decision of a big change (the `design` skill)
@@ -72,7 +74,12 @@ A feature file:
   the repo's instructions and files the first time; ask the user only what they don't say.
 - The spec changes only through reviewed changes, like the code.
 
-## 0. Size it
+## 0. Pick and size it
+
+Unless the user named the work, take the top of the Next list in `spec/README.md`: the user set that
+order (the `roadmap` skill), so it needs no further OK. Start it only if it fits the limit on open
+changes: at most two per repo, and never two on the same feature or files unless the second is built
+on top of the first (see the `roadmap` skill).
 
 - **Small**: one obvious change, no new dependency, no new UI or data format, about 100 lines or less.
   Run the whole line without stopping.
