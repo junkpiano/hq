@@ -5,7 +5,7 @@ description: "Spec-driven development line for any repository: keep the app's li
 
 # mstack
 
-A request goes down one line: **idea → spec → change → review → CI gate → revise → hand-off**. The agent runs
+A request goes down one line: **idea → spec → change → review → CI gate → revise → hand-off → deploy**. The agent runs
 the line; the user decides the spec of big changes and merges. Everything the line knows lives in the
 repository and its forge (`spec/`, the change, its thread, CI results), never only in this
 conversation, so another session can pick it up.
@@ -63,7 +63,9 @@ A feature file:
   a feature file or to that file's Not doing with the reason. For a brainstorm, write the points
   down as lines, then sort; don't build straight from the chat.
 - The "Development" section of `spec/README.md` records how this repo runs the line: the test
-  command, the checks that guard it (linters, type check, import boundaries), how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
+  command, the checks that guard it (linters, type check, import boundaries), how it deploys
+  (automatic on merge or by hand), how long to let it settle, and how to see and roll back what runs
+  (for the `deploy` skill), how changes are delivered (pull request, patch, branch), and where CI runs. Fill it from
   the repo's instructions and files the first time; ask the user only what they don't say.
 - The spec changes only through reviewed changes, like the code.
 
@@ -138,7 +140,8 @@ Report in a few lines: where the change is, which model reviewed it, what CI ran
 and the evidence for each Acceptance ID it covers: the test that checks it, plus a screenshot, recording
 or state chart where the behaviour is visible. The user judges the change by that evidence, not by
 reading the diff; an ID without evidence is listed as unverified. Merging and closing issues are the user's
-call (or done with their OK).
+call (or done with their OK). After the merge, the `deploy` skill takes the change to where it runs:
+ask the user whether to deploy, unless the deploy is automatic on merge.
 
 ## Learn
 
