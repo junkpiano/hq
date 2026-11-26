@@ -39,6 +39,7 @@ spec/
                 state (planned / built), and a short "Development" section (below)
   <feature>.md  one file per feature a user can see
   ideas.md      the inbox: one line per idea, issue or brainstorm point, with date and source
+  decisions/    NNNN-<slug>.md, one per design decision of a big change (the `design` skill)
 ```
 
 A feature file:
@@ -83,7 +84,8 @@ Read the code the change touches and the feature files it belongs to. Then write
 Acceptance, Behaviour, Not doing, Open. Remove the idea's line from `ideas.md`.
 
 - **Small**: the spec change goes in the same change as the code.
-- **Big**: deliver the spec change alone first. Show the user its Acceptance, Not doing and Open,
+- **Big**: deliver the spec change alone first, with a decision record (the `design` skill) where
+  how to build it is a real choice. Show the user its Acceptance, Not doing, Open and the options,
   and wait. Build once they're OK with it, as follow-up commits on the same change.
 - **Repo without `spec/`**: first write `spec/` from the README and the code, as its own change. It
   describes what exists; don't invent plans in it.
@@ -107,8 +109,8 @@ what was checked where. Remove the worktree when the change is merged or dropped
 ## 3. Review
 
 Review every change with Claude only, in a fresh context that did not write it: `/code-review` in
-Claude Code, or a reviewer subagent given the diff and the direct callers of what it changed, not
-the builder's conclusions. Sonnet for normal changes, Opus for ones touching auth, money,
+Claude Code, or a reviewer subagent given the diff, the direct callers of what it changed and the
+`spec/decisions/` records the change relies on, not the builder's conclusions. Sonnet for normal changes, Opus for ones touching auth, money,
 irreversible operations, production manifests or secrets, or a public API or config format.
 
 - Ask for 1–3 aspects (bugs, security, missing tests), not "review everything". Keep each pass to a
