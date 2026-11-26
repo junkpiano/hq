@@ -161,4 +161,5 @@ ask the user whether to deploy, unless the deploy is automatic on merge.
 ## Learn
 
 The line learns through the `retro` skill. Run it when a change is blocked, a bug gets past merge or
-deploy, the user corrects the work, or a review finding repeats.
+deploy, the user corrects the work, or a review finding repeats. The `metrics` skill shows from the
+line's records whether it is getting better, and where it slips.
