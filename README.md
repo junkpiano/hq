@@ -15,6 +15,7 @@ session can pick it up.
 | `design` | Decision records for big changes in `spec/decisions/` |
 | `roadmap` | The Next list and a limit on work in flight |
 | `upkeep` | Dependencies, security advisories, flaky tests, dead code |
+| `moonshot` | Absurd goals (100x faster, half the code, every bug a property test) as a series of small gated steps |
 | `metrics` | Numbers from the line's own records, never used as targets |
 
 ## Install

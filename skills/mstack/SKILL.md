@@ -31,8 +31,8 @@ gets folded into it. Write it in the repo's language (the README's).
 
 A repo that already keeps its requirements elsewhere, with numbered IDs (for example
 `docs/features/<feature>/spec.md` with a `plan.md`), uses that instead: the spec change goes there, and no
-`spec/` is created. The Development section, the Next list, `ideas.md` and `decisions/` then live
-beside it.
+`spec/` is created. The Development section, the Next list, `ideas.md`, `decisions/` and
+`moonshots/` then live beside it.
 
 ```
 spec/
@@ -42,6 +42,7 @@ spec/
   <feature>.md  one file per feature a user can see
   ideas.md      the inbox: one line per idea, issue or brainstorm point, with date and source
   decisions/    NNNN-<slug>.md, one per design decision of a big change (the `design` skill)
+  moonshots/    <slug>.md, one per absurd goal with its number and scoreboard (the `moonshot` skill)
 ```
 
 A feature file:
