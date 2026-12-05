@@ -1,0 +1,9 @@
+{
+  "name": "mstack",
+  "description": "Spec-driven development line: living spec in spec/, build each change against it, review, gate on CI, revise.",
+  "author": { "name": "Yusuke Ohashi" },
+  "homepage": "https://github.com/junkpiano/mstack",
+  "repository": "https://github.com/junkpiano/mstack",
+  "license": "MIT",
+  "keywords": ["spec", "workflow", "ci", "review", "skills"]
+}

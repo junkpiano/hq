@@ -20,6 +20,18 @@ session can pick it up.
 
 ## Install
 
+In Claude Code, as a plugin (skills are then `/mstack:<name>`, for example `/mstack:statechart`):
+
+```
+/plugin install mstack --marketplace junkpiano/mstack
+```
+
+Before Claude Code 2.1.275: `/plugin marketplace add junkpiano/mstack`, then `/plugin install mstack@mstack`.
+Updates follow the repo's commits but are not automatic: run `/plugin update mstack@mstack`, or turn on
+auto-update for the marketplace in `/plugin`.
+
+For every coding agent at once, as plain skills:
+
 ```sh
 git clone https://github.com/junkpiano/mstack ~/src/mstack
 ~/src/mstack/install.sh
@@ -27,7 +39,8 @@ git clone https://github.com/junkpiano/mstack ~/src/mstack
 
 `install.sh` symlinks each `skills/<name>/` into the skills directory of every coding agent it finds
 (Claude Code, Codex, Gemini CLI, Cursor, Copilot, opencode), so `git pull` updates them all. Cursor can
-also load the repo as a plugin (`.cursor-plugin/plugin.json`).
+also load the repo as a plugin (`.cursor-plugin/plugin.json`). Use one way per agent: the plugin and
+the symlinks together give every skill twice.
 
 ## License
 

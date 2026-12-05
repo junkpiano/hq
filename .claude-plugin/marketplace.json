@@ -1,0 +1,14 @@
+{
+  "name": "mstack",
+  "owner": {
+    "name": "Yusuke Ohashi"
+  },
+  "description": "mstack: agent skills that run software work as a spec-driven line.",
+  "plugins": [
+    {
+      "name": "mstack",
+      "source": "./",
+      "description": "Spec-driven development line: living spec in spec/, build each change against it, review, gate on CI, revise."
+    }
+  ]
+}
