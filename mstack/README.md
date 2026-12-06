@@ -21,7 +21,7 @@ session can pick it up.
 ## Install
 
 ```
-/plugin install mstack --marketplace junkpiano/mstack
+/plugin install mstack --marketplace junkpiano/hq
 ```
 
 Other agents and older Claude Code: see the [repository README](../README.md).

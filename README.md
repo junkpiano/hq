@@ -1,6 +1,6 @@
-# junkpiano's agent plugins
+# hq
 
-Agent skills, each plugin in its own directory.
+junkpiano's agent plugins: a squad (`mstack`) and its memory (`second-brain`), each in its own directory.
 
 | Plugin | What it does |
 |--------|--------------|
@@ -12,11 +12,11 @@ Agent skills, each plugin in its own directory.
 In Claude Code, as plugins (skills are then `/<plugin>:<skill>`, for example `/mstack:statechart`):
 
 ```
-/plugin install mstack --marketplace junkpiano/mstack
-/plugin install second-brain --marketplace junkpiano/mstack
+/plugin install mstack --marketplace junkpiano/hq
+/plugin install second-brain --marketplace junkpiano/hq
 ```
 
-Before Claude Code 2.1.275: `/plugin marketplace add junkpiano/mstack`, then
+Before Claude Code 2.1.275: `/plugin marketplace add junkpiano/hq`, then
 `/plugin install mstack@junkpiano`.
 
 Updates are not automatic: run `/plugin update mstack@junkpiano`, or turn on auto-update for the
@@ -25,8 +25,8 @@ marketplace in `/plugin`.
 For every coding agent at once, as plain skills:
 
 ```sh
-git clone https://github.com/junkpiano/mstack ~/src/mstack
-~/src/mstack/install.sh
+git clone https://github.com/junkpiano/hq ~/src/hq
+~/src/hq/install.sh
 ```
 
 `install.sh` symlinks each `<plugin>/skills/<name>/` into the skills directory of every coding agent

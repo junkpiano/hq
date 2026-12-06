@@ -18,7 +18,7 @@ knowledge, cites the note it used, and writes to them when you ask.
 ## Install
 
 ```
-/plugin install second-brain --marketplace junkpiano/mstack
+/plugin install second-brain --marketplace junkpiano/hq
 ```
 
 This needs Claude Code 2.1.275 or later. Other agents and older Claude Code: see the
