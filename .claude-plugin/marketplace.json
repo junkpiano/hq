@@ -1,13 +1,13 @@
 {
-  "name": "mstack",
+  "name": "junkpiano",
   "owner": {
     "name": "Yusuke Ohashi"
   },
-  "description": "mstack: agent skills that run software work as a spec-driven line.",
+  "description": "Agent skills by Yusuke Ohashi, as Claude Code plugins.",
   "plugins": [
     {
       "name": "mstack",
-      "source": "./",
+      "source": "./mstack",
       "description": "Spec-driven development line: living spec in spec/, build each change against it, review, gate on CI, revise."
     }
   ]

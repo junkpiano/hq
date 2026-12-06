@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Symlink every skill under skills/ into each coding agent's user-level skills
+# Symlink every plugin's skills (<plugin>/skills/<name>/) into each coding agent's user-level skills
 # directory, so `git pull` here updates every agent. Agents whose config
 # dir is missing are skipped. Re-running is safe.
 set -eu
@@ -16,10 +16,13 @@ $HOME/.copilot:$HOME/.copilot/skills
 $HOME/.config/opencode:$HOME/.config/opencode/skills
 "
 
-for src in "$HERE"/skills/*/; do
+seen=""
+for src in "$HERE"/*/skills/*/; do
   src="${src%/}"
   [ -f "$src/SKILL.md" ] || continue
   name="$(basename "$src")"
+  case " $seen " in *" $name "*) echo "skip   $src (another plugin has a skill named $name)" >&2; continue ;; esac
+  seen="$seen $name"
   for t in $TARGETS; do
     agent="${t%%:*}" dir="${t#*:}"
     [ -d "$agent" ] || continue
