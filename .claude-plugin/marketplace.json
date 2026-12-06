@@ -9,6 +9,11 @@
       "name": "mstack",
       "source": "./mstack",
       "description": "Spec-driven development line: living spec in spec/, build each change against it, review, gate on CI, revise."
+    },
+    {
+      "name": "second-brain",
+      "source": "./second-brain",
+      "description": "Your own notes as the agent's memory: look things up in them before answering, and write to them when asked."
     }
   ]
 }

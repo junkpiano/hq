@@ -1,0 +1,9 @@
+{
+  "name": "second-brain",
+  "description": "Your own notes as the agent's memory: look things up in them before answering, and write to them when asked.",
+  "author": { "name": "Yusuke Ohashi" },
+  "homepage": "https://github.com/junkpiano/mstack",
+  "repository": "https://github.com/junkpiano/mstack",
+  "license": "MIT",
+  "keywords": ["notes", "knowledge", "org-mode", "markdown", "memory"]
+}

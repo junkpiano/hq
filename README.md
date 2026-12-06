@@ -5,6 +5,7 @@ Agent skills, each plugin in its own directory.
 | Plugin | What it does |
 |--------|--------------|
 | [`mstack`](mstack/) | Runs software work as a spec-driven line: spec, change, review, CI gate, qa, hand-off, deploy |
+| [`second-brain`](second-brain/) | Your own notes (`SECOND_BRAIN_DIR`) as the agent's memory: look up before answering, write when asked |
 
 ## Install
 
@@ -12,6 +13,7 @@ In Claude Code, as plugins (skills are then `/<plugin>:<skill>`, for example `/m
 
 ```
 /plugin install mstack --marketplace junkpiano/mstack
+/plugin install second-brain --marketplace junkpiano/mstack
 ```
 
 Before Claude Code 2.1.275: `/plugin marketplace add junkpiano/mstack`, then
