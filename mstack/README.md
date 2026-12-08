@@ -10,6 +10,7 @@ session can pick it up.
 | `mstack` | The line itself: living spec in `spec/`, build each change against it, review, CI gate, revise, hand off |
 | `statechart` | Mermaid state charts in feature specs, each arrow tied to the Acceptance ID that tests it |
 | `qa` | Try the change in the running app and keep the evidence per Acceptance ID |
+| `ui` | UI design without the habits of generated interfaces: wireframes tied to Acceptance IDs, every element and string needs a motive |
 | `deploy` | Take a merged change to where it runs, check it live, roll back on failure |
 | `retro` | When the line lets a problem through, fix the cause with a check or a skill rule |
 | `design` | Decision records for big changes in `spec/decisions/` |
