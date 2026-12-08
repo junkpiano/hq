@@ -61,6 +61,9 @@ A feature file:
 - State chart: when a feature has states the user can see (an order, a job, a session, a form
   wizard), its Behaviour carries a state chart; write and review it with the `statechart`
   skill.
+- Wireframe: when a feature adds a screen or changes its layout, its Behaviour carries a wireframe
+  with each element tied to an Acceptance ID; write it, and build and review the screen, with the
+  `ui` skill.
 - Acceptance IDs tie things together: tests are named after them where the language allows, and
   commit messages cite them (`Covers FEAT-4.`).
 - `ideas.md` stops ideas from scattering: every issue or brainstorm point lands there first as one
@@ -127,6 +130,8 @@ irreversible operations, production manifests or secrets, or a public API or con
   few hundred lines; split a large change into interface/data-structure changes, then the rest.
 - Fix only findings you can reproduce by a test or by reading the code. Re-review the same aspects
   after fixing, until no findings remain.
+- A change with UI adds the `ui` skill's rules as an aspect. A release of an app that a store
+  reviews (App Store, Google Play) adds the `store-review` skill as an aspect before it is submitted.
 - No Claude quota left → wait; for an urgent fix, deliver unreviewed, say so in the thread, and
   review once quota returns.
 
