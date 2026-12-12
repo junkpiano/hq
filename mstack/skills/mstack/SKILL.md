@@ -96,6 +96,11 @@ on top of the first (see the `roadmap` skill).
 Read the code the change touches and the feature files it belongs to. Then write the spec change:
 Acceptance, Behaviour, Not doing, Open. Remove the idea's line from `ideas.md`.
 
+Call the skills a change needs before writing its spec, not only when asked: `ui` for any change a
+user sees on screen (a new screen, a new layout, a new device size or orientation such as tablet
+support), `statechart` for user-visible states, `store-review` before an app goes to a store or a
+reviewed test track.
+
 - **Small**: the spec change goes in the same change as the code.
 - **Big**: deliver the spec change alone first, with a decision record (the `design` skill) where
   how to build it is a real choice. Show the user its Acceptance, Not doing, Open and the options,
