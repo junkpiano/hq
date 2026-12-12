@@ -1,12 +1,31 @@
 ---
 name: retro
-description: "Retrospective for the mstack squad: when the line lets a problem through, find the stage that missed it and change a check or a skill so it cannot happen the same way again. Use when a change is blocked after 3 failing CI versions, a bug is found after merge or deploy, the user corrects the agent or redoes its work, the same review finding comes up a second time, or when asked for a retro or 振り返り (\"振り返って\", \"なんで漏れた\")."
+description: "Retrospective for the mstack squad: when the line lets a problem through, find the stage that missed it and change a check or a skill so it cannot happen the same way again. Use when a change is blocked after 3 failing CI versions, a bug is found after merge or deploy, the user corrects the agent or redoes its work, the same review finding comes up a second time, when following any skill in this repo went wrong in ordinary work (a rule wrong, outdated or missing, the user repeating an instruction, a skill not used when it should have been), or when asked for a retro or 振り返り (\"振り返って\", \"なんで漏れた\")."
 ---
 
 # retro
 
 Part of the mstack line (see the `mstack` skill). The line improves the app's repo with checks; this
-skill improves the line itself. One retro per incident, while the facts are fresh.
+skill improves the line itself. One retro per incident, while the facts are fresh. Between
+incidents, the skills keep themselves current from ordinary work (below), the way notes are corrected
+when they no longer match what is observed.
+
+## Between incidents
+
+While following any skill from this repo (mstack's, `ui`, `store-review`, `second-brain`), notice when:
+
+- the user corrects what the skill made you do, or tells you the same thing a second time;
+- a rule turned out wrong, outdated or missing for the case at hand (what you observed beats what the
+  skill says);
+- a skill was not used when it should have been, because its description did not match the request.
+
+Then, at the end of the task and without waiting to be asked, fix the skill: one rule worded as what
+to do, replacing or sharpening an existing rule before adding one; a description that did not match
+gets the user's words added. The case is the reason in the commit message, not text in the skill, and
+it is worded without private details (project names, data, people): this repo may be public. Deliver
+it the way this repo takes changes (its instructions, or the user's notes), tell the user in one line
+what changed and why, and never apply it yourself where the user reviews changes. A one-off that would
+not have helped any other task is left alone.
 
 ## 1. Facts
 
