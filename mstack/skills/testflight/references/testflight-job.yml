@@ -1,0 +1,161 @@
+# The testflight job for a GitHub Actions workflow (or a compatible runner) on a self-hosted macOS machine. Add it under
+# jobs: next to the test job, and add the upload input to workflow_dispatch:
+#
+#   workflow_dispatch:
+#     inputs:
+#       upload:
+#         description: Upload the build to TestFlight (off = archive and export only)
+#         type: boolean
+#         default: true
+#
+# Replace every <...>. The runner needs SessionCreate and launchctl asuser (see the skill).
+  testflight:
+    needs: test
+    runs-on: macos-arm64
+    timeout-minutes: 30   # a hung signing step must not hold the only runner
+    steps:
+      # One step, so a trap removes every piece of signing material however it ends. A cancelled
+      # run is likely killed outright (no trap), so the step first sweeps what such a run left,
+      # and a leftover keychain is locked and usable by codesign only (decision 0002).
+      - name: Archive, sign and upload
+        env:
+          SERVER: ${{ github.server_url }}
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          BUILD: ${{ github.run_number }}
+          # Fails closed: a dispatch uploads only when upload is explicitly true.
+          DESTINATION: ${{ (github.event_name != 'workflow_dispatch' || format('{0}', inputs.upload) == 'true') && 'upload' || 'export' }}
+          CERTIFICATE: ${{ secrets.IOS_DIST_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.IOS_DIST_CERTIFICATE_PASSWORD }}
+          PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+          KEY_CONTENT: ${{ secrets.APPLE_API_KEY_CONTENT }}
+          KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -eu
+          for v in CERTIFICATE CERTIFICATE_PASSWORD PROFILE KEY_CONTENT KEY_ID ISSUER; do
+            [ -n "$(printenv $v)" ] || { echo "::error::secret for $v is not set (the testflight skill)"; exit 1; }
+          done
+
+          echo "Destination: $DESTINATION"
+          PROFILES="$HOME/Library/MobileDevice/Provisioning Profiles"
+
+          # A profile's plist, read with openssl, not the Security framework.
+          profile() { openssl smime -inform der -verify -noverify -in "$1" 2>/dev/null; }
+
+          # Sweep a killed run's leftovers: its keychain, temp dir and profile.
+          for k in $(security list-keychains -d user | tr -d '"' | grep '/app-signing\.'); do
+            security delete-keychain "$k" 2>/dev/null || true
+          done
+          rm -rf "${TMPDIR:-/tmp}"/app-signing.*
+          for f in "$PROFILES"/*.mobileprovision; do
+            [ -f "$f" ] || continue
+            if [ "$(profile "$f" | plutil -extract Name raw - 2>/dev/null)" = "<PROFILE NAME>" ]; then
+              rm -f "$f"
+            fi
+          done
+
+          W=$(mktemp -d "${TMPDIR:-/tmp}/app-signing.XXXXXX")
+          KEYCHAIN="$W/signing.keychain-db"
+          OLD_KEYCHAINS=$(security list-keychains -d user | tr -d '"')
+          INSTALLED=""
+          cleanup() {
+            security list-keychains -d user -s $OLD_KEYCHAINS 2>/dev/null || true
+            security delete-keychain "$KEYCHAIN" 2>/dev/null || true
+            [ -z "$INSTALLED" ] || rm -f "$INSTALLED"
+            rm -rf "$W"
+          }
+          trap cleanup EXIT
+
+          git -c "http.extraHeader=Authorization: token $TOKEN" clone -q "$SERVER/${{ github.repository }}.git" "$W/src"
+          git -C "$W/src" checkout -q "$SHA"
+
+          # Certificate into a throwaway keychain; the runner account has no login keychain.
+          printf '%s' "$CERTIFICATE" | base64 --decode > "$W/dist.p12"
+          KEYCHAIN_PASSWORD=$(openssl rand -base64 24)
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 900 "$KEYCHAIN"   # locks itself 15 min after use
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          # Apple's WWDR G3 intermediate, which issued the certificate; without it codesign cannot build
+          # the chain and fails with errSecInternalComponent. Pinned so a changed file fails loudly.
+          curl -sSfL -o "$W/wwdr.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          if [ "$(shasum -a 256 "$W/wwdr.cer" | cut -d' ' -f1)" != dcf21878c77f4198e4b4614f03d696d89c66c66008d4244e1b99161aac91601f ]; then
+            echo "::error::AppleWWDRCAG3.cer does not match its pinned SHA-256"; exit 1
+          fi
+          security import "$W/wwdr.cer" -k "$KEYCHAIN"
+          security import "$W/dist.p12" -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $OLD_KEYCHAINS
+          rm "$W/dist.p12"
+          # security import can print an error and still exit 0; check the identity is really there.
+          IDS=$(security find-identity -v -p codesigning "$KEYCHAIN") || true
+          if ! grep -q "Apple Distribution" <<<"$IDS"; then
+            echo "::error::no valid Apple Distribution identity after import: no security session (the runner's SessionCreate), a missing WWDR intermediate, or an expired certificate"
+            exit 1
+          fi
+          # Sign a throwaway binary now, so a key codesign cannot use fails here in seconds, not after the archive.
+          cp /usr/bin/true "$W/probe"
+          if ! OUT=$(codesign --force --sign "$(awk '/Apple Distribution/ {print $2; exit}' <<<"$IDS")" --keychain "$KEYCHAIN" "$W/probe" 2>&1); then
+            echo "::error::codesign cannot use the imported key: $OUT"
+            # Diagnostics for the chain failure (public data only).
+            security find-certificate -c "Apple Distribution" -p "$KEYCHAIN" > "$W/dist.pem" || true
+            for c in "launchctl managername" "security list-keychains -d user" "security default-keychain -d user" \
+                     "security verify-cert -c $W/dist.pem -p codeSign" "security verify-cert -c $W/dist.pem -p codeSign -L" \
+                     "security verify-cert -c $W/dist.pem -p codeSign -k $KEYCHAIN -L"; do
+              echo "\$ $c"; $c 2>&1 || true
+            done
+            exit 1
+          fi
+
+          # The profile where xcodebuild looks for it, removed again by cleanup.
+          printf '%s' "$PROFILE" | base64 --decode > "$W/app.mobileprovision"
+          UUID=$(profile "$W/app.mobileprovision" | plutil -extract UUID raw -) || true
+          [ -n "$UUID" ] || { echo "::error::cannot read the provisioning profile (IOS_PROVISIONING_PROFILE)"; exit 1; }
+          mkdir -p "$PROFILES"
+          INSTALLED="$PROFILES/$UUID.mobileprovision"
+          cp "$W/app.mobileprovision" "$INSTALLED"
+
+          # The API key, given as the .p8 itself or base64.
+          KEY_PATH="$W/AuthKey_$KEY_ID.p8"
+          if printf '%s' "$KEY_CONTENT" | grep -q 'BEGIN PRIVATE KEY'; then
+            printf '%s\n' "$KEY_CONTENT" > "$KEY_PATH"
+          else
+            printf '%s' "$KEY_CONTENT" | base64 --decode > "$KEY_PATH"
+          fi
+
+          # The AppStore configuration signs manually with "<PROFILE NAME>" (app target only).
+          cd "$W/src"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"   # restart the 15 min timer
+          if ! xcodebuild archive -project <PROJECT>.xcodeproj -scheme <SCHEME> -configuration AppStore \
+            -destination 'generic/platform=iOS' -archivePath "$W/App.xcarchive" -derivedDataPath "$W/dd" \
+            CURRENT_PROJECT_VERSION="$BUILD" OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN" > "$W/archive.log" 2>&1; then
+            if grep -q "error:" "$W/archive.log"; then
+              grep -nE -B2 -A8 "error:" "$W/archive.log" | head -200
+            else
+              tail -60 "$W/archive.log"
+            fi
+            exit 1
+          fi
+
+          cat > "$W/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$DESTINATION</string>
+            <key>teamID</key><string><TEAM ID></string>
+            <key>signingStyle</key><string>manual</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key><BUNDLE ID></key><string><PROFILE NAME></string></dict>
+          </dict>
+          </plist>
+          EOF
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          xcodebuild -exportArchive -archivePath "$W/App.xcarchive" \
+            -exportOptionsPlist "$W/ExportOptions.plist" -exportPath "$W/export" \
+            -authenticationKeyPath "$KEY_PATH" -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER"
+          echo "Build $BUILD: $DESTINATION done"

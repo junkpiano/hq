@@ -19,6 +19,7 @@ session can pick it up.
 | `moonshot` | Absurd goals (100x faster, half the code, every bug a property test) as a series of small gated steps |
 | `metrics` | Numbers from the line's own records, never used as targets |
 | `store-review` | Check an app against App Store or Google Play review rules before release, citing the rule |
+| `testflight` | Get an iOS app uploading to TestFlight from CI: App ID, profile and secrets through APIs, the signing configuration and the job |
 
 ## Install
 
