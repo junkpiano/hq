@@ -64,6 +64,7 @@ with the report when the moonshot stops.
   as a type, a check or a test. A counterexample where the right behaviour is clear is a bug: a failing
   test first, then a fix down the line. Where it isn't clear, it goes to the feature's Open for the
   user. An invariant found later goes on the scoreboard as a note and does not change the Number.
+  Proving one is the `formal` skill.
 
 ## 3. Stop
 

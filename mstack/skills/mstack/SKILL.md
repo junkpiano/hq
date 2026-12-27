@@ -61,6 +61,9 @@ A feature file:
 - State chart: when a feature has states the user can see (an order, a job, a session, a form
   wizard), its Behaviour carries a state chart; write and review it with the `statechart`
   skill.
+- Proof: when an Acceptance ID must hold for every input or every interleaving and tests can only
+  sample it (a protocol, concurrency, retries and crashes, money arithmetic), it is proved of a model
+  in `formal/` and marked `(proved)`; write, gate and review it with the `formal` skill.
 - Wireframe: when a feature adds a screen or changes its layout, its Behaviour carries a wireframe
   with each element tied to an Acceptance ID; write it, and build and review the screen, with the
   `ui` skill.
@@ -99,7 +102,7 @@ Acceptance, Behaviour, Not doing, Open. Remove the idea's line from `ideas.md`.
 Call the skills a change needs before writing its spec, not only when asked: `ui` for any change a
 user sees on screen (a new screen, a new layout, a new device size or orientation such as tablet
 support), `statechart` for user-visible states, `store-review` before an app goes to a store or a
-reviewed test track.
+reviewed test track. `formal` for an Acceptance ID that tests can only sample (see Proof above).
 
 - **Small**: the spec change goes in the same change as the code.
 - **Big**: deliver the spec change alone first, with a decision record (the `design` skill) where
@@ -137,6 +140,8 @@ irreversible operations, production manifests or secrets, or a public API or con
   after fixing, until no findings remain.
 - A change with UI adds the `ui` skill's rules as an aspect. A release of an app that a store
   reviews (App Store, Google Play) adds the `store-review` skill as an aspect before it is submitted.
+- A change to a model in `formal/`, or to code a model describes, adds the `formal` skill's
+  "model vs spec vs code" as an aspect.
 - No Claude quota left → wait; for an urgent fix, deliver unreviewed, say so in the thread, and
   review once quota returns.
 
@@ -168,6 +173,8 @@ or state chart where the behaviour is visible. The user judges the change by tha
 reading the diff; an ID without evidence is listed as unverified. Merging and closing issues are the user's
 call (or done with their OK). After the merge, the `deploy` skill takes the change to where it runs:
 ask the user whether to deploy, unless the deploy is automatic on merge.
+A proved ID's evidence also includes the conformance test tying its model to the code (the `formal`
+skill); without one it is listed as "model only".
 
 ## Learn
 
